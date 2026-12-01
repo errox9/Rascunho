@@ -65,30 +65,12 @@ Ambiente validado no Windows com **GCC 16.2.0 (MinGW / WinLibs)**, **CMake** e *
 
 ## Como Executar
 
-### Opção 1 — Automática no Windows
+### Automática no Windows
 
 Dê um duplo clique no arquivo `run.bat` dentro da pasta `vibration-analysis` (ou execute `.\run.bat` no terminal). Ele verifica se `Python`, `CMake`, `MinGW` e `NumPy` estão disponíveis — instalando o que estiver faltando —, compila o núcleo em C++ e exibe os resultados. Caso alguma ferramenta de sistema seja instalada pela primeira vez, basta fechar o terminal e executar o `run.bat` novamente para que o Windows atualize a variável `PATH`.
 
 > [!WARNING]
 > **Atenção ao arquivo `desinstalar.bat`:** Este script foi criado exclusivamente para limpar computadores usados em testes pontuais (máquinas virtuais ou PCs sem ambiente de desenvolvimento prévio). Ao executá-lo, ele **desinstala globalmente** do Windows o `NumPy`, o compilador `MinGW`, o `CMake` e o `Python 3.13` via `winget`, além de apagar as pastas `build/` e `data/`. **Não execute o `desinstalar.bat` em um computador pessoal ou de trabalho** onde você já utilize Python, CMake ou MinGW em outros projetos.
-
-### Opção 2 — Manual via Terminal (PowerShell)
-
-A partir da raiz da pasta `vibration-analysis`:
-
-```powershell
-# 1. Gerar o sinal sintético e exibir a referência em Python
-python python\generate_signal.py
-
-# 2. Configurar e compilar o núcleo C++ (MinGW)
-cmake -S . -B build -G "MinGW Makefiles"
-cmake --build build
-
-# 3. Executar a análise em C++ (sempre a partir da raiz de vibration-analysis)
-.\build\vibration_analysis.exe
-```
-
-*(No Linux/macOS, remova `-G "MinGW Makefiles"` e execute `./build/vibration_analysis`.)*
 
 ## Roadmap
 
