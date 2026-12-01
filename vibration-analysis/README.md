@@ -20,7 +20,8 @@ Nesta primeira etapa, foi estruturado e validado o pipeline completo de extraç�
   3. Cálculo do valor **RMS** e do **pico absoluto** sobre o sinal centralizado.
   4. Cálculo do **fator de crista** (`pico / RMS`), com proteção contra divisão por zero.
 - **Aplicação CLI e Build (`cpp/main.cpp` e `CMakeLists.txt`):** lê o CSV gerado em `data/vibration_signal.csv`, invoca o núcleo DSP e exibe os resultados formatados com 10 casas decimais, utilizando CMake (versão mínima `3.16`) e padrão `C++17`.
-- **Automação de execução (`run.bat`):** script para Windows que executa em sequência a geração do sinal, a compilação incremental via CMake/MinGW e a execução do binário com duplo clique.
+- **Automação de execução e ambiente (`run.bat`):** script para Windows que verifica e instala automaticamente dependências ausentes (`Python`, `CMake` e `MinGW` via `winget`, além de `NumPy` via `pip`), mapeia temporariamente o diretório do projeto para uma unidade virtual (evitando falhas do `mingw32-make` com caminhos contendo acentos ou espaços), executa o gerador em Python, compila o projeto com CMake e roda o binário C++.
+- **Script de limpeza de ambiente de testes (`desinstalar.bat`):** utilitário opcional para reverter instalações realizadas em máquinas limpas durante testes de reprodutibilidade.
 
 ## Estrutura do Repositório
 
@@ -29,7 +30,8 @@ vibration-analysis/
 ├── CMakeLists.txt               # Configuração de build CMake (C++17)
 ├── README.md                    # Documentação do projeto
 ├── .gitignore                   # Ignora build/, CSVs gerados, binários e caches
-├── run.bat                      # Execução automatizada no Windows (Python + Build + C++)
+├── run.bat                      # Execução automatizada no Windows (ambiente + Python + Build + C++)
+├── desinstalar.bat              # Limpeza completa do ambiente de teste (usar com cautela)
 ├── cpp/
 │   ├── main.cpp                 # Leitura do CSV e exibição das métricas calculadas
 │   ├── include/
@@ -59,15 +61,20 @@ Ambiente validado no Windows com **GCC 16.2.0 (MinGW / WinLibs)**, **CMake** e *
 - **CMake** (>= 3.16)
 - **Compilador C++17** (ex.: MinGW / GCC via WinLibs no Windows, GCC ou Clang no Linux)
 
+*(No Windows, o `run.bat` instala essas dependências automaticamente via `winget` e `pip` caso ainda não estejam presentes no sistema.)*
+
 ## Como Executar
 
 ### Opção 1 — Automática no Windows
 
-Dê um duplo clique no arquivo `run.bat` na raiz do projeto (ou execute `.\run.bat` no terminal). Ele gera o sinal em Python, configura/compila o projeto com CMake e executa a análise em C++.
+Dê um duplo clique no arquivo `run.bat` dentro da pasta `vibration-analysis` (ou execute `.\run.bat` no terminal). Ele verifica se `Python`, `CMake`, `MinGW` e `NumPy` estão disponíveis — instalando o que estiver faltando —, compila o núcleo em C++ e exibe os resultados. Caso alguma ferramenta de sistema seja instalada pela primeira vez, basta fechar o terminal e executar o `run.bat` novamente para que o Windows atualize a variável `PATH`.
+
+> [!WARNING]
+> **Atenção ao arquivo `desinstalar.bat`:** Este script foi criado exclusivamente para limpar computadores usados em testes pontuais (máquinas virtuais ou PCs sem ambiente de desenvolvimento prévio). Ao executá-lo, ele **desinstala globalmente** do Windows o `NumPy`, o compilador `MinGW`, o `CMake` e o `Python 3.13` via `winget`, além de apagar as pastas `build/` e `data/`. **Não execute o `desinstalar.bat` em um computador pessoal ou de trabalho** onde você já utilize Python, CMake ou MinGW em outros projetos.
 
 ### Opção 2 — Manual via Terminal (PowerShell)
 
-A partir da raiz do repositório:
+A partir da raiz da pasta `vibration-analysis`:
 
 ```powershell
 # 1. Gerar o sinal sintético e exibir a referência em Python
@@ -77,7 +84,7 @@ python python\generate_signal.py
 cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
 
-# 3. Executar a análise em C++ (sempre a partir da raiz do projeto)
+# 3. Executar a análise em C++ (sempre a partir da raiz de vibration-analysis)
 .\build\vibration_analysis.exe
 ```
 
