@@ -29,7 +29,6 @@ Nesta primeira etapa, foi estruturado e validado o pipeline completo de extraç�
 vibration-analysis/
 ├── CMakeLists.txt               # Configuração de build CMake (C++17)
 ├── README.md                    # Documentação do projeto
-├── .gitignore                   # Ignora build/, CSVs gerados, binários e caches
 ├── run.bat                      # Execução automatizada no Windows (ambiente + Python + Build + C++)
 ├── desinstalar.bat              # Limpeza completa do ambiente de teste (usar com cautela)
 ├── cpp/
